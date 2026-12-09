@@ -119,6 +119,8 @@ export const revealDesktopLicenseKey = (id: string) =>
   apiFetch<any>(`/desktop/licenses/${id}/key`);
 export const deactivateDesktopLicense = (id: string) =>
   apiFetch<any>(`/desktop/licenses/${id}/deactivate`, { method: 'POST' });
+export const getDesktopRenewUrl = (id: string) =>
+  apiFetch<{ url: string; expires_in: number }>(`/desktop/licenses/${id}/renew-url`);
 export const getDesktopDownloads = () => apiFetch<any>('/desktop/downloads');
 
 // Plans (public)

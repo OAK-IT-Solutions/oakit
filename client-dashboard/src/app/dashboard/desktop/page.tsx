@@ -8,6 +8,7 @@ import {
   deactivateDesktopLicense,
   getDesktopDownloads,
   getDesktopLicenses,
+  getDesktopRenewUrl,
   revealDesktopLicenseKey,
 } from '@/lib/api';
 
@@ -16,7 +17,6 @@ const POSAPP_URL = (
 ).replace(/\/api\/v1\/client\/?$/, '');
 
 const LICENCE_CHECKOUT = `${POSAPP_URL}/desktop/checkout?type=licence`;
-const UPDATES_CHECKOUT = `${POSAPP_URL}/desktop/checkout?type=updates`;
 
 interface DesktopLicense {
   id: string;
@@ -79,6 +79,7 @@ export default function DesktopPage() {
 
   const [revealed, setRevealed] = useState<Record<string, string>>({});
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [renewingId, setRenewingId] = useState<string | null>(null);
   const [claimKey, setClaimKey] = useState('');
   const [claiming, setClaiming] = useState(false);
   const [claimError, setClaimError] = useState('');
@@ -146,6 +147,19 @@ export default function DesktopPage() {
       setError(err?.message || 'Could not release the device.');
     } finally {
       setBusyId(null);
+    }
+  }
+
+  async function renew(license: DesktopLicense) {
+    setRenewingId(license.id);
+    setError('');
+    try {
+      // Signed, short-lived link: the checkout prefills the key server-side.
+      const { url } = await getDesktopRenewUrl(license.id);
+      window.location.assign(url);
+    } catch (err: any) {
+      setError(err?.message || 'Could not open the renewal checkout.');
+      setRenewingId(null);
     }
   }
 
@@ -287,12 +301,14 @@ export default function DesktopPage() {
                 </div>
 
                 <div className="mt-4 flex flex-wrap gap-2">
-                  <a
-                    href={UPDATES_CHECKOUT}
-                    className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90"
+                  <button
+                    type="button"
+                    onClick={() => renew(license)}
+                    disabled={renewingId === license.id}
+                    className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:opacity-50"
                   >
-                    Renew updates — $250/year
-                  </a>
+                    {renewingId === license.id ? 'Opening checkout…' : 'Renew updates — $250/year'}
+                  </button>
                   <button
                     type="button"
                     onClick={load}
