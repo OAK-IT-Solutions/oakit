@@ -108,6 +108,19 @@ export const changePlan = (id: string, data: { plan_id: string; billing_cycle: s
 export const cancelSubscription = (id: string) =>
   apiFetch<any>(`/subscriptions/${id}/cancel`, { method: 'POST' });
 
+// Desktop licences, downloads and device seats
+export const getDesktopLicenses = () => apiFetch<any>('/desktop/licenses');
+export const claimDesktopLicense = (licenseKey: string) =>
+  apiFetch<any>('/desktop/licenses/claim', {
+    method: 'POST',
+    body: JSON.stringify({ license_key: licenseKey }),
+  });
+export const revealDesktopLicenseKey = (id: string) =>
+  apiFetch<any>(`/desktop/licenses/${id}/key`);
+export const deactivateDesktopLicense = (id: string) =>
+  apiFetch<any>(`/desktop/licenses/${id}/deactivate`, { method: 'POST' });
+export const getDesktopDownloads = () => apiFetch<any>('/desktop/downloads');
+
 // Plans (public)
 export const getPlans = () => apiFetch<any>('/plans');
 

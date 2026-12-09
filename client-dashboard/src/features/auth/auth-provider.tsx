@@ -18,7 +18,7 @@ interface AuthContextType {
   user: User | null;
   token: string | null;
   isLoading: boolean;
-  login: (email: string, password: string) => Promise<void>;
+  login: (email: string, password: string, redirectTo?: string) => Promise<void>;
   register: (data: RegisterData) => Promise<void>;
   logout: () => void;
   isAuthenticated: boolean;
@@ -159,7 +159,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, [isLoading, user, token, pathname, router]);
 
-  const login = async (email: string, password: string) => {
+  const login = async (email: string, password: string, redirectTo = '/dashboard') => {
     const res = await fetch(`${API_URL}/auth/login`, {
       method: 'POST',
       headers: authHeaders(),
@@ -174,7 +174,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     localStorage.setItem('auth_token', data.token);
     setToken(data.token);
     setUser(data.user);
-    router.push('/dashboard');
+    // Only internal dashboard paths — never an absolute URL from the query.
+    router.push(redirectTo.startsWith('/dashboard') ? redirectTo : '/dashboard');
   };
 
   const register = async (data: RegisterData) => {
