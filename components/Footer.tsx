@@ -54,13 +54,19 @@ const Footer: React.FC = () => {
             <h3 className="text-lg font-semibold">Products</h3>
             <nav className="flex flex-col gap-2 text-sm">
               <a href="https://pos.oakitsolutionsandsupplies.com/" target="_blank" rel="noopener noreferrer" className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors duration-200 w-fit">
-                ClassicPOS
+                ClassicPOS Cloud
+              </a>
+              <a href="https://pos.oakitsolutionsandsupplies.com/#desktop-app" target="_blank" rel="noopener noreferrer" className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors duration-200 w-fit">
+                ClassicPOS Desktop
+              </a>
+              <a href="https://dashboard.oakitsolutionsandsupplies.com/dashboard/desktop" target="_blank" rel="noopener noreferrer" className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors duration-200 w-fit">
+                Sell &amp; Purchase apps
+              </a>
+              <a href="https://claimspro.oakitsolutionsandsupplies.com/" target="_blank" rel="noopener noreferrer" className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors duration-200 w-fit">
+                ClaimsPro
               </a>
               <a href="https://quizapp.oakitsolutionsandsupplies.com/" target="_blank" rel="noopener noreferrer" className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors duration-200 w-fit">
-                QuizApp
-              </a>
-              <a href="https://blog.oakitsolutionsandsupplies.com/" target="_blank" rel="noopener noreferrer" className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors duration-200 w-fit">
-                Blog
+                QuizAI
               </a>
               <Link href="/products" className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors duration-200 w-fit">
                 View All Products
