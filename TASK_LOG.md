@@ -434,3 +434,15 @@ docker exec compose-compress-primary-panel-52okxe-app-1 sh -c 'cd /var/www/html 
   - Removed `verification_url` leak from `app/api/auth/send-verification/route.ts` response payload.
   - Updated `components/DesktopDownload.tsx` to point directly to `https://github.com/OAK-IT-Solutions/classicpos-Lite/releases`.
 
+
+---
+
+## December 2026: Commercial repositioning & portal polish ✅
+
+- **Product truth**: FAQ and blog content now quote real pricing (Cloud $29/$79, Desktop $150 one-time + optional $250/yr, mobile apps free). Products page rebuilt with the full suite (ClassicPOS Cloud/Desktop/Sell/Purchase, ClaimsPro, InvoISA, QuizAI) linking to real destinations.
+- **Signup handoff**: `/auth/register?step=verify-sent&email=…` now shows a "check your email" confirmation instead of a blank form.
+- **Downloads & Licences**: the portal page formerly called "My Desktop" now serves all apps (free Sell/Purchase + licensed Desktop), with licence keys, device release and renewal links.
+- **Checkout**: falls back to the most recent non-cancelled subscription so expired accounts can resubscribe; annual savings come from the plan data instead of a hardcoded ~20%.
+- **Onboarding**: plan step is informational (plan is chosen at signup) with a Change-plan link; the ticket step links to real support tickets.
+- **Hygiene**: removed Clerk template leftovers (env example, Docker build args, compose env), template author attribution, and the personal Yahoo fallback email.
+- **Security**: Ghost Admin key moved out of source into `GHOST_ADMIN_KEY` (`.env.local`); rotation still requires a Ghost admin session.

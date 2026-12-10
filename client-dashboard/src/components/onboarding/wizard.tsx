@@ -1,8 +1,9 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { useAuth } from '@/features/auth/auth-provider';
-import { updateProfile, completeOnboarding, getPlans, getSupportedCurrencies, getSubscriptions } from '@/lib/api';
+import { updateProfile, completeOnboarding, getSupportedCurrencies, getSubscriptions } from '@/lib/api';
 import { setPersistedCurrency } from '@/lib/format';
 
 const STEPS = ['company', 'currency', 'plan', 'ticket'] as const;
@@ -29,20 +30,20 @@ export default function OnboardingWizard({ onComplete }: Props) {
     plan_id: '',
   });
   const [currencyOptions, setCurrencyOptions] = useState<Record<string, { symbol: string; name: string; country: string }>>({});
-  const [plans, setPlans] = useState<any[]>([]);
+  const [currentPlan, setCurrentPlan] = useState<any>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  // Load currency options + plans + user's active subscription
+  // Load currency options + the user's active subscription
   useEffect(() => {
-    Promise.all([getSupportedCurrencies(), getPlans(), getSubscriptions()])
-      .then(([curData, planData, subsData]) => {
+    Promise.all([getSupportedCurrencies(), getSubscriptions()])
+      .then(([curData, subsData]) => {
         if (curData?.currencies) setCurrencyOptions(curData.currencies);
-        setPlans(planData || []);
         // Pre-select plan from active subscription
         const subs = Array.isArray(subsData) ? subsData : (subsData?.data || []);
         const active = subs.find((s: any) => s.status === 'active' || s.status === 'trialing');
         if (active?.plan?.id) {
+          setCurrentPlan(active.plan);
           setData((prev: any) => ({ ...prev, plan_id: active.plan.id }));
         }
       })
@@ -114,8 +115,8 @@ export default function OnboardingWizard({ onComplete }: Props) {
         <h2 className="text-xl font-bold text-white">
           {step === 0 && "Welcome! Let's set up your company"}
           {step === 1 && 'Select your currency'}
-          {step === 2 && 'Choose your plan'}
-          {step === 3 && 'Any service tickets to start? (optional)'}
+          {step === 2 && 'Your plan'}
+          {step === 3 && 'Need a hand getting started? (optional)'}
         </h2>
 
         {error && (
@@ -165,35 +166,33 @@ export default function OnboardingWizard({ onComplete }: Props) {
           </div>
         )}
 
-        {/* Step: Plan */}
+        {/* Step: Plan (informational — the plan was chosen at signup) */}
         {step === 2 && (
           <div className="space-y-3">
-            {plans
-              .filter((p) => p.slug !== 'oakit-advanced')
-              .map((plan) => {
-                const price = parseFloat(plan.price_monthly);
-                const isSelected = data.plan_id === plan.id;
-                return (
-                  <button
-                    key={plan.id}
-                    onClick={() => update({ plan_id: plan.id })}
-                    className={`w-full rounded-lg border p-4 text-left transition ${
-                      isSelected
-                        ? 'border-blue-500 bg-blue-500/5 ring-1 ring-blue-500'
-                        : 'border-gray-700 hover:border-gray-500'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="font-medium text-white">{plan.name}</span>
-                      <span className="text-lg font-bold text-white">
-                        ${price ? price.toLocaleString() : 'N/A'}
-                        <span className="text-xs font-normal text-gray-400">/mo</span>
-                      </span>
-                    </div>
-                    <p className="mt-1 text-sm text-gray-400">{plan.description}</p>
-                  </button>
-                );
-              })}
+            {currentPlan ? (
+              <div className="rounded-lg border border-blue-800/50 bg-blue-900/20 p-4">
+                <div className="flex items-center justify-between">
+                  <span className="font-medium text-white">{currentPlan.name}</span>
+                  <span className="rounded-full bg-blue-500/20 px-2 py-0.5 text-xs text-blue-300">
+                    Current plan
+                  </span>
+                </div>
+                <p className="mt-1 text-sm text-gray-400">
+                  Your 3-day trial is running on this plan. You can upgrade, downgrade or change
+                  billing cycle at any time.
+                </p>
+              </div>
+            ) : (
+              <p className="text-sm text-gray-400">
+                You have not picked a paid plan yet. Choose one whenever you are ready.
+              </p>
+            )}
+            <Link
+              href="/dashboard/checkout"
+              className="inline-block rounded-lg border border-gray-700 px-4 py-2 text-sm font-medium text-gray-200 hover:border-blue-500 hover:text-white"
+            >
+              {currentPlan ? 'Change plan' : 'Choose a plan'}
+            </Link>
           </div>
         )}
 
@@ -201,9 +200,15 @@ export default function OnboardingWizard({ onComplete }: Props) {
         {step === 3 && (
           <div className="space-y-4">
             <p className="text-sm text-gray-400">
-              If you need help setting up, submit a support ticket and our team will reach
-              out. You can skip this — tickets can be created anytime from the dashboard.
+              If you need help setting up products, branches or your printer, our team can help.
+              You can also skip this — support tickets can be created anytime from the dashboard.
             </p>
+            <Link
+              href="/dashboard/tickets"
+              className="inline-block rounded-lg border border-gray-700 px-4 py-2 text-sm font-medium text-gray-200 hover:border-blue-500 hover:text-white"
+            >
+              Create a support ticket
+            </Link>
           </div>
         )}
 

@@ -3,8 +3,8 @@
   "version": "1.0.0",
   "private": true,
   "author": {
-    "name": "Kiran",
-    "url": "https://github.com/Kiranism"
+    "name": "OAK IT Solutions & Supplies Ltd",
+    "url": "https://oakitsolutionsandsupplies.com"
   },
   "scripts": {
     "dev": "node scripts/postinstall.js 2>/dev/null; next dev",

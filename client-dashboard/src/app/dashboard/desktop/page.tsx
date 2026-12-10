@@ -184,7 +184,7 @@ export default function DesktopPage() {
 
   if (loading) {
     return (
-      <PageContainer pageTitle="My Desktop" pageDescription="Loading your licences...">
+      <PageContainer pageTitle="Downloads & Licences" pageDescription="Loading your apps and licences...">
         <div className="animate-pulse space-y-4">
           <div className="h-40 rounded-lg bg-muted" />
           <div className="h-32 rounded-lg bg-muted" />
@@ -195,8 +195,8 @@ export default function DesktopPage() {
 
   return (
     <PageContainer
-      pageTitle="My Desktop"
-      pageDescription="Your ClassicPOS Desktop licence, installers and updates"
+      pageTitle="Downloads & Licences"
+      pageDescription="Desktop and mobile apps, licence keys and updates — all in one place"
     >
       <div className="space-y-6">
         {error && (

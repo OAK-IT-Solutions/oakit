@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-Repository containing two Next.js 14 App Router applications for OAK IT Solutions (Kampala, Uganda):
+Repository containing two Next.js App Router applications for OAK IT Solutions (Kampala, Uganda):
 1. **Marketing Website (`/` root)**: Deployed on **Vercel** at `https://oakitsolutionsandsupplies.com`. Next.js 14 App Router, TypeScript, Tailwind CSS 3, shadcn/ui (slate theme), Ghost CMS blog integration, Resend email.
 2. **Customer Portal (`client-dashboard/`)**: Deployed in **Docker (`:3004`)** at `https://dashboard.oakitsolutionsandsupplies.com` (Dokploy container `compose-compress-primary-panel-52okxe-client-dashboard-1`). Connects to the ClassicPOS Laravel 12 API (`https://posapp.oakitsolutionsandsupplies.com/api/v1/client/*`).
 
@@ -36,7 +36,7 @@ npx playwright test        # run E2E tests (tests/auth.spec.ts, tests/currency.s
 - `components/` — Reusable marketing UI (`ServicesPricing.tsx`, `ServicesList.tsx`, `DesktopDownload.tsx`, `ContactUs.tsx`, `ui/*`).
 - `lib/` — Server-side logic & config (`ghost.ts`, `email.ts`, `pricing.ts`, `services.ts`).
 - `scripts/` — CLI scripts (`push-blog-content.js` for Ghost Admin API).
-- `client-dashboard/` — Separate Next.js 14 customer portal app (excluded from root `tsconfig.json`; has its own `package.json`, `Dockerfile`, and Playwright suite).
+- `client-dashboard/` — Separate Next.js 16 customer portal app (excluded from root `tsconfig.json`; has its own `package.json`, `Dockerfile`, and Playwright suite).
 
 ---
 
@@ -75,7 +75,7 @@ Legacy URLs (`/aboutUs`, `/Backendstack`, etc.) 301-redirect to canonical kebab-
 | `/dashboard/tickets` | `src/app/dashboard/tickets/page.tsx` | Support tickets CRUD, message thread, close/reopen |
 | `/dashboard/billing` | `src/app/dashboard/billing/page.tsx` | Payment transaction history + printable VAT (18%) invoice modal |
 | `/dashboard/profile` | `src/app/dashboard/profile/page.tsx` | Profile & password management |
-
+| `/dashboard/desktop` | `src/app/dashboard/desktop/page.tsx` | Downloads & Licences — desktop licence keys, device seats, renewals and free Sell/Purchase app downloads |
 ### Key Client Dashboard Internals
 - **`src/features/auth/auth-provider.tsx`**: Sanctum Bearer token (`auth_token` in `localStorage`) + URL token handoff (`?token=xxx&redirect=/path` consumed on mount, stripped from URL via `history.replaceState`).
 - **`src/lib/api.ts`**: Central API client for all 31+ `/api/v1/client/*` endpoints. Includes `X-XSRF-TOKEN` cookie forwarding and global `401`/`419` interceptor that clears `auth_token` and redirects to `/auth/login`.
@@ -92,7 +92,7 @@ Legacy URLs (`/aboutUs`, `/Backendstack`, etc.) 301-redirect to canonical kebab-
 | `components/ContactUs.tsx` | Contact form (client component) — submits to `/api/contact` |
 | `components/ServicesPricing.tsx` | 3-tier pricing with monthly/annual toggle, 3-day trial CTAs pointing to `/auth/register?plan=...` |
 | `components/ServicesList.tsx` | 13-service grid with Lucide icons |
-| `components/DesktopDownload.tsx` | ClassicPOS Desktop download cards pointing to `github.com/OAK-IT-Solutions/classicpos-Lite/releases` |
+| `components/DesktopDownload.tsx` | ClassicPOS Desktop CTA band — licence checkout, product details and the portal download link (licence-gated; no public binaries) |
 | `components/ToastProvider.tsx` | Client wrapper around Sonner Toaster (fixes hydration) |
 | `lib/ghost.ts` | Ghost Content API client with in-memory cache (1h fresh / 24h stale) |
 | `lib/email.ts` | Resend email: admin notification + user auto-reply |

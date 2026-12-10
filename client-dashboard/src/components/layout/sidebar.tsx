@@ -11,7 +11,7 @@ export default function Sidebar() {
   const navItems = [
     { label: 'Dashboard', href: '/dashboard' },
     { label: 'My Plan', href: '/dashboard/subscriptions' },
-    { label: 'My Desktop', href: '/dashboard/desktop' },
+    { label: 'Downloads & Licences', href: '/dashboard/desktop' },
     { label: 'Services', href: '/dashboard/services' },
     { label: 'Tickets', href: '/dashboard/tickets' },
     { label: 'Billing', href: '/dashboard/billing' },

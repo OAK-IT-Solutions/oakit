@@ -14,6 +14,7 @@ interface Plan {
   description: string;
   price_monthly: string;
   price_yearly: string;
+  savings_percent?: number | null;
   features: string[];
   is_popular: boolean;
 }
@@ -98,13 +99,19 @@ function CheckoutContent() {
     setError('');
 
     try {
-      // Find the user's active subscription (created at registration)
-      let subscription = subscriptions.find((s) => ['active', 'trialing'].includes(s.status));
+      // Checkout needs a subscription row. Prefer the active/trialing one, but
+      // fall back to the most recent non-cancelled subscription so expired
+      // accounts can resubscribe without support intervention.
+      let subscription =
+        subscriptions.find((s) => ['active', 'trialing'].includes(s.status)) ||
+        subscriptions
+          .filter((s) => s.status !== 'cancelled')
+          .sort((a, b) => new Date(b.created_at ?? 0).getTime() - new Date(a.created_at ?? 0).getTime())[0];
 
-      // If no subscription exists, we cannot checkout yet — the registration
-      // flow creates the initial subscription. Surface a clear message.
       if (!subscription) {
-        setError('No active subscription found. Please contact support to activate your plan.');
+        setError(
+          'Your account has no subscription record yet. Please contact support and we will activate your plan.',
+        );
         setProcessing(false);
         return;
       }
@@ -241,7 +248,11 @@ function CheckoutContent() {
                       {formatMoney(cycleAmount, 'USD', '$', 0)}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      {cycle === 'yearly' ? 'Save ~20%' : '/month'}
+                      {cycle === 'yearly'
+                        ? selectedPlan.savings_percent
+                          ? `Save ${Math.round(selectedPlan.savings_percent)}%`
+                          : 'Billed annually'
+                        : '/month'}
                     </p>
                   </button>
                 );
