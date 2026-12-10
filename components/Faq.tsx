@@ -9,8 +9,8 @@ const faqs = [
     answer: "We provide POS system implementation, web development, mobile app development, cloud solutions, IT consulting, network infrastructure, cybersecurity, and technical support for businesses of all sizes."
   },
   {
-    question: "How much does a POS system cost?",
-    answer: "Our IT support plans start from $250/month for up to 50 workers. For growing teams, our Regular plan is $1,000/month with priority support. Enterprise solutions are custom-quoted."
+    question: "How much does ClassicPOS cost?",
+    answer: "ClassicPOS Cloud starts at $29/month (Professional — 5 branches, 10 users per branch) with a 3-day free trial and no credit card. Enterprise is $79/month for unlimited branches and users. Prefer to own it outright? ClassicPOS Desktop is a one-time $150 licence with the first year of updates and email support included; continued updates are an optional $250/year after year one. The ClassicPOS Sell and Purchase & Receiving mobile apps are free with every account."
   },
   {
     question: "Do you offer training for new systems?",

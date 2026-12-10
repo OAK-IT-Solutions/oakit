@@ -57,7 +57,7 @@ const AboutUs: React.FC = () => {
         </div>
 
         <div className="mb-8">
-          <h2 className="text-2xl font-semibold mb-2"><Link href="/#products-and-services">Products and Services</Link></h2>
+          <h2 className="text-2xl font-semibold mb-2"><Link href="/#services">Products and Services</Link></h2>
           <p>OAK IT Solutions and Supplies offers a comprehensive range of IT products and services, including:</p>
           <ul className="list-disc list-inside">
             <li><strong>Business IT Consulting:</strong> Tailored IT strategies to address specific business needs.</li>

@@ -18,6 +18,8 @@ function RegisterContent() {
   const { register } = useAuth();
   const searchParams = useSearchParams();
   const initialPlan = searchParams.get('plan') || '';
+  const verifySent = searchParams.get('step') === 'verify-sent';
+  const verifyEmail = searchParams.get('email') || '';
 
   const [plans, setPlans] = useState<any[]>([]);
   const [form, setForm] = useState({
@@ -86,6 +88,37 @@ function RegisterContent() {
       setIsLoading(false);
     }
   };
+
+  // The marketing site hands off to /auth/register?step=verify-sent&email=…
+  // after creating an account, so show a confirmation instead of a blank form.
+  if (verifySent) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-gray-950 p-4">
+        <div className="w-full max-w-lg space-y-6 text-center">
+          <div className="rounded-lg border border-gray-800 bg-gray-900 p-8 shadow-sm">
+            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-green-900/30 text-2xl">
+              ✉️
+            </div>
+            <h1 className="text-2xl font-bold text-white">Check your email</h1>
+            <p className="mt-3 text-gray-400">
+              We sent a verification link
+              {verifyEmail ? <> to <strong className="text-white">{verifyEmail}</strong></> : null}.
+              Open it to activate your account, then sign in.
+            </p>
+            <p className="mt-2 text-sm text-gray-500">
+              Didn&apos;t get it? Check spam, or sign in and request a new link.
+            </p>
+            <Link
+              href="/auth/login"
+              className="mt-6 inline-block rounded-lg bg-blue-600 px-6 py-2.5 text-sm font-medium text-white hover:bg-blue-500"
+            >
+              Go to sign in
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-gray-950 p-4">

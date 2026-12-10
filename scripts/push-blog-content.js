@@ -2,9 +2,20 @@ const GhostAdminAPI = require('@tryghost/admin-api');
 const fs = require('fs');
 const path = require('path');
 
+// Load GHOST_ADMIN_KEY from .env.local (never hardcode credentials here).
+require('dotenv').config({ path: path.join(__dirname, '..', '.env.local') });
+
+const adminKey = (process.env.GHOST_ADMIN_KEY || '').trim();
+if (!adminKey) {
+  console.error(
+    'GHOST_ADMIN_KEY is not set. Add it to oakit/.env.local (Ghost Admin API key, format id:secret).',
+  );
+  process.exit(1);
+}
+
 const api = new GhostAdminAPI({
-  url: 'https://blog.oakitsolutionsandsupplies.com',
-  key: '6a4f99b75133f10001a49f50:9d238259ccf9f5919db80f9f8c3f9a0f7aca0566ce14525c082f42337ae48aec',
+  url: process.env.GHOST_URL || 'https://blog.oakitsolutionsandsupplies.com',
+  key: adminKey,
   version: 'v5.0',
 });
 
