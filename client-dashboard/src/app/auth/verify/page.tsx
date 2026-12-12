@@ -21,22 +21,32 @@ function VerifyContent() {
       return;
     }
 
-    // Store token and fetch user
-    localStorage.setItem('auth_token', token);
-    fetchUser(token)
-      .then((ok) => {
-        if (ok) {
-          setStatus('success');
-          setMessage('Email verified! Redirecting to your dashboard...');
-          setTimeout(() => router.push('/dashboard'), 2000);
-        } else {
-          setStatus('error');
-          setMessage('Invalid or expired verification link.');
+    // The emailed link carries the 64-char email-verification token, not an
+    // auth token — exchange it for a Sanctum token.
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'https://posapp.oakitsolutionsandsupplies.com/api/v1/client';
+
+    fetch(`${apiUrl}/auth/verify-email`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ token }),
+    })
+      .then(async (res) => {
+        const body = await res.json().catch(() => ({} as any));
+        if (!res.ok) {
+          const msg = body?.error?.message || body?.error || 'Invalid or expired verification link.';
+          throw new Error(typeof msg === 'string' ? msg : 'Invalid or expired verification link.');
         }
+        if (body?.token) {
+          localStorage.setItem('auth_token', body.token);
+          await fetchUser(body.token).catch(() => false);
+        }
+        setStatus('success');
+        setMessage('Email verified! Redirecting to your dashboard...');
+        setTimeout(() => router.push('/dashboard'), 1500);
       })
-      .catch(() => {
+      .catch((err) => {
         setStatus('error');
-        setMessage('Verification failed. Please try again or contact support.');
+        setMessage(err?.message || 'Verification failed. Please try again or contact support.');
       });
   }, [searchParams, fetchUser, router]);
 

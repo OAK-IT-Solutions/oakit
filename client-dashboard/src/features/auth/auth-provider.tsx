@@ -31,6 +31,7 @@ interface RegisterData {
   password: string;
   password_confirmation: string;
   business_name: string;
+  business_phone?: string;
   business_type: string;
   location: string;
   timezone: string;

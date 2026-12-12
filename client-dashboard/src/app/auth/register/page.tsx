@@ -18,8 +18,8 @@ function RegisterContent() {
   const { register } = useAuth();
   const searchParams = useSearchParams();
   const initialPlan = searchParams.get('plan') || '';
-  const verifySent = searchParams.get('step') === 'verify-sent';
-  const verifyEmail = searchParams.get('email') || '';
+  const [verifySent, setVerifySent] = useState(searchParams.get('step') === 'verify-sent');
+  const [verifyEmail, setVerifyEmail] = useState(searchParams.get('email') || '');
 
   const [plans, setPlans] = useState<any[]>([]);
   const [form, setForm] = useState({
@@ -28,6 +28,7 @@ function RegisterContent() {
     password: '',
     password_confirmation: '',
     business_name: '',
+    business_phone: '',
     business_type: 'bar_restaurant',
     location: '',
     timezone: 'Africa/Nairobi',
@@ -82,6 +83,10 @@ function RegisterContent() {
         billing_cycle: form.billing_cycle || undefined,
       };
       await register(submitData);
+      // The API deliberately returns no auth token: the account must confirm
+      // its email first. Show the confirmation state instead of going silent.
+      setVerifyEmail(form.email);
+      setVerifySent(true);
     } catch (err: any) {
       setError(err.message || 'Registration failed');
     } finally {
@@ -172,6 +177,11 @@ function RegisterContent() {
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-2">
+              <label className="text-sm font-medium text-gray-300" htmlFor="business_phone">Business Phone</label>
+              <input id="business_phone" type="tel" value={form.business_phone || ''} onChange={(e) => update('business_phone', e.target.value)}
+                className="flex h-10 w-full rounded-md border border-gray-700 bg-gray-800 px-3 py-2 text-sm text-white" placeholder="+256 700 000 000" />
+            </div>
+            <div className="space-y-2">
               <label className="text-sm font-medium text-gray-300" htmlFor="business_type">Business Type *</label>
               <select id="business_type" value={form.business_type} onChange={(e) => update('business_type', e.target.value)}
                 className="flex h-10 w-full rounded-md border border-gray-700 bg-gray-800 px-3 py-2 text-sm text-white">
@@ -181,11 +191,12 @@ function RegisterContent() {
                 <option value="pharmacy">Pharmacy</option>
               </select>
             </div>
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-300" htmlFor="location">Location *</label>
-              <input id="location" type="text" value={form.location} onChange={(e) => update('location', e.target.value)}
-                required className="flex h-10 w-full rounded-md border border-gray-700 bg-gray-800 px-3 py-2 text-sm text-white" placeholder="Kampala, Uganda" />
-            </div>
+          </div>
+
+          <div className="space-y-2">
+            <label className="text-sm font-medium text-gray-300" htmlFor="location">Location *</label>
+            <input id="location" type="text" value={form.location} onChange={(e) => update('location', e.target.value)}
+              required className="flex h-10 w-full rounded-md border border-gray-700 bg-gray-800 px-3 py-2 text-sm text-white" placeholder="Kampala, Uganda" />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
