@@ -21,12 +21,48 @@ function checkRateLimit(ip: string): boolean {
   return true;
 }
 
+const PRODUCT_INTEREST_TAGS: Record<string, string> = {
+  classicpos: 'product:classicpos',
+  invoisa: 'product:invoisa',
+  quizai: 'product:quizai',
+  claimspro: 'product:claimspro',
+  other: 'product:other',
+};
+
+const OPTIONAL_FIELD_MAX_LENGTHS = {
+  phone: 50,
+  company: 150,
+  utm_source: 100,
+  utm_medium: 100,
+  utm_campaign: 100,
+} as const;
+
+function cleanOptionalString(value: unknown, maxLength: number): string | undefined | null {
+  if (value === undefined || value === null) return undefined;
+  if (typeof value !== 'string') return undefined;
+  const trimmed = value.trim();
+  if (!trimmed) return undefined;
+  if (trimmed.length > maxLength) return null;
+  return trimmed;
+}
+
 export async function POST(request: Request) {
   console.log('[Contact Form] Received POST request');
 
   try {
     const body = await request.json();
-    const { name, email, message, honeypot } = body;
+    const {
+      name,
+      email,
+      message,
+      honeypot,
+      product_interest: rawProductInterest,
+      phone: rawPhone,
+      company: rawCompany,
+      utm_source: rawUtmSource,
+      utm_medium: rawUtmMedium,
+      utm_campaign: rawUtmCampaign,
+    } = body;
 
     if (honeypot) {
       console.log('[Contact Form] Honeypot triggered');
@@ -43,6 +79,28 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Message is required' }, { status: 400 });
     }
     if (name.length > 100 || email.length > 254 || message.length > 5000) {
+      return NextResponse.json({ error: 'Input too long' }, { status: 400 });
+    }
+
+    const productInterest =
+      typeof rawProductInterest === 'string' ? rawProductInterest.trim().toLowerCase() : '';
+    if (productInterest && !PRODUCT_INTEREST_TAGS[productInterest]) {
+      return NextResponse.json({ error: 'Invalid product interest' }, { status: 400 });
+    }
+
+    const phone = cleanOptionalString(rawPhone, OPTIONAL_FIELD_MAX_LENGTHS.phone);
+    const company = cleanOptionalString(rawCompany, OPTIONAL_FIELD_MAX_LENGTHS.company);
+    const utmSource = cleanOptionalString(rawUtmSource, OPTIONAL_FIELD_MAX_LENGTHS.utm_source);
+    const utmMedium = cleanOptionalString(rawUtmMedium, OPTIONAL_FIELD_MAX_LENGTHS.utm_medium);
+    const utmCampaign = cleanOptionalString(rawUtmCampaign, OPTIONAL_FIELD_MAX_LENGTHS.utm_campaign);
+
+    if (
+      phone === null ||
+      company === null ||
+      utmSource === null ||
+      utmMedium === null ||
+      utmCampaign === null
+    ) {
       return NextResponse.json({ error: 'Input too long' }, { status: 400 });
     }
 
@@ -67,11 +125,17 @@ export async function POST(request: Request) {
       first_name: firstName,
       last_name: lastName,
       email: emailData.email,
+      phone,
+      company_name: company,
       message: emailData.message,
       subject: 'Website contact form',
       source: 'website_contact',
       referrer: request.headers.get('referer') || undefined,
       honeypot: typeof honeypot === 'string' ? honeypot : '',
+      tags: productInterest ? [PRODUCT_INTEREST_TAGS[productInterest]] : undefined,
+      utm_source: utmSource,
+      utm_medium: utmMedium,
+      utm_campaign: utmCampaign,
     });
     if (!leadResult.ok) {
       console.error('[Contact Form] CRM lead intake failed; continuing with email path');

@@ -2,11 +2,17 @@ export interface LeadIntakePayload {
   first_name: string;
   last_name?: string;
   email: string;
+  phone?: string;
+  company_name?: string;
   message?: string;
   subject?: string;
   source?: string;
   referrer?: string;
   honeypot?: string;
+  tags?: string[];
+  utm_source?: string;
+  utm_medium?: string;
+  utm_campaign?: string;
 }
 
 export interface LeadIntakeResult {

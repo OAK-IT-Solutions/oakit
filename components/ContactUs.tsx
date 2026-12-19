@@ -8,26 +8,50 @@ interface FormData {
   name: string;
   email: string;
   message: string;
+  product_interest: string;
+  phone: string;
+  company: string;
 }
+
+const PRODUCT_INTEREST_OPTIONS = [
+  { value: 'classicpos', label: 'ClassicPOS' },
+  { value: 'invoisa', label: 'Invoisa' },
+  { value: 'quizai', label: 'QuizAI' },
+  { value: 'claimspro', label: 'ClaimsPro' },
+  { value: 'other', label: 'Not sure yet' },
+];
 
 const ContactUs = () => {
   const [formData, setFormData] = useState<FormData>({
     name: '',
     email: '',
     message: '',
+    product_interest: '',
+    phone: '',
+    company: '',
   });
 
   const [errors, setErrors] = useState<FormData>({
     name: '',
     email: '',
     message: '',
+    product_interest: '',
+    phone: '',
+    company: '',
   });
 
   const [loading, setLoading] = useState(false);
   const [honeypot, setHoneypot] = useState('');
 
   const validateForm = (): boolean => {
-    const newErrors: FormData = { name: '', email: '', message: '' };
+    const newErrors: FormData = {
+      name: '',
+      email: '',
+      message: '',
+      product_interest: '',
+      phone: '',
+      company: '',
+    };
     let isValid = true;
 
     if (!formData.name.trim()) {
@@ -48,11 +72,18 @@ const ContactUs = () => {
       isValid = false;
     }
 
+    if (!formData.product_interest) {
+      newErrors.product_interest = 'Product interest is required';
+      isValid = false;
+    }
+
     setErrors(newErrors);
     return isValid;
   };
 
-  const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  const handleChange = (
+    e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+  ) => {
     const { id, value } = e.target;
     setFormData({ ...formData, [id]: value });
     if (errors[id as keyof FormData]) {
@@ -67,6 +98,7 @@ const ContactUs = () => {
     setLoading(true);
 
     try {
+      const params = new URLSearchParams(window.location.search);
       const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -74,6 +106,12 @@ const ContactUs = () => {
           name: formData.name.trim(),
           email: formData.email.trim(),
           message: formData.message.trim(),
+          product_interest: formData.product_interest,
+          phone: formData.phone.trim(),
+          company: formData.company.trim(),
+          utm_source: params.get('utm_source') || '',
+          utm_medium: params.get('utm_medium') || '',
+          utm_campaign: params.get('utm_campaign') || '',
           honeypot,
         }),
       });
@@ -87,7 +125,14 @@ const ContactUs = () => {
       toast.success('Message sent!', {
         description: "We'll get back to you within 24 hours.",
       });
-      setFormData({ name: '', email: '', message: '' });
+      setFormData({
+        name: '',
+        email: '',
+        message: '',
+        product_interest: '',
+        phone: '',
+        company: '',
+      });
     } catch (err) {
       toast.error('Something went wrong', {
         description: err instanceof Error ? err.message : 'Please try again or email us directly.',
@@ -158,6 +203,59 @@ const ContactUs = () => {
                     className="input-glow mt-1 block w-full rounded-lg bg-gray-50 dark:bg-white/[0.06] border border-gray-300 dark:border-white/[0.1] text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 shadow-sm focus:outline-none"
                   />
                   {errors.email && <p className="text-red-500 dark:text-red-400 text-sm">{errors.email}</p>}
+                </div>
+              </div>
+              <div className="space-y-2">
+                <label
+                  htmlFor="product_interest"
+                  className="block text-sm font-medium text-gray-700 dark:text-gray-300"
+                >
+                  Product interest
+                </label>
+                <select
+                  id="product_interest"
+                  required
+                  value={formData.product_interest}
+                  onChange={handleChange}
+                  className="input-glow mt-1 block w-full rounded-lg bg-gray-50 dark:bg-white/[0.06] border border-gray-300 dark:border-white/[0.1] text-gray-900 dark:text-gray-100 shadow-sm focus:outline-none"
+                >
+                  <option value="">Select a product</option>
+                  {PRODUCT_INTEREST_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+                {errors.product_interest && (
+                  <p className="text-red-500 dark:text-red-400 text-sm">{errors.product_interest}</p>
+                )}
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <label htmlFor="phone" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                    Phone <span className="text-gray-400 dark:text-gray-500">(optional)</span>
+                  </label>
+                  <input
+                    id="phone"
+                    type="tel"
+                    placeholder="Enter your phone number"
+                    value={formData.phone}
+                    onChange={handleChange}
+                    className="input-glow mt-1 block w-full rounded-lg bg-gray-50 dark:bg-white/[0.06] border border-gray-300 dark:border-white/[0.1] text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 shadow-sm focus:outline-none"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <label htmlFor="company" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                    Company <span className="text-gray-400 dark:text-gray-500">(optional)</span>
+                  </label>
+                  <input
+                    id="company"
+                    type="text"
+                    placeholder="Enter your company name"
+                    value={formData.company}
+                    onChange={handleChange}
+                    className="input-glow mt-1 block w-full rounded-lg bg-gray-50 dark:bg-white/[0.06] border border-gray-300 dark:border-white/[0.1] text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 shadow-sm focus:outline-none"
+                  />
                 </div>
               </div>
               <div className="space-y-2">
