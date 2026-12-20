@@ -123,4 +123,7 @@ RESEND_API_KEY=re_<key>
 CONTACT_EMAIL_TO=admin1@example.com,admin2@example.com
 CONTACT_EMAIL_FROM=website-form@notifications.oakitsolutionsandsupplies.com
 NEXT_PUBLIC_API_URL=https://posapp.oakitsolutionsandsupplies.com/api/v1/client
+# Server-only: signed ClassicPOS public lead intake (never commit values)
+OAK_LEAD_INTAKE_KEY=<key>
+CLASSICPOS_LEAD_INTAKE_URL=https://posapp.oakitsolutionsandsupplies.com/api/v1/public/leads
 ```
