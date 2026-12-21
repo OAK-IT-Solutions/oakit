@@ -11,9 +11,16 @@ export const Navbar: React.FC = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const { theme, setTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
+  const { resolvedTheme, setTheme } = useTheme();
   const pathname = usePathname();
   const dropdownRef = useRef<HTMLDivElement>(null);
+
+  // Theme is only known on the client; render a stable icon until mounted so
+  // server HTML and the first client render match (fixes React hydration #418).
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -109,7 +116,7 @@ export const Navbar: React.FC = () => {
           <Link href="/#contactUs" className="hover:text-gray-900 dark:hover:text-white transition-colors duration-200">
             Contact
           </Link>
-          <Link href="/#pricing" className="hover:text-gray-900 dark:hover:text-white transition-colors duration-200">
+          <Link href="/pricing" className="hover:text-gray-900 dark:hover:text-white transition-colors duration-200">
             Pricing
           </Link>
           <Link href="/#full-stack-course" className="hover:text-gray-900 dark:hover:text-white transition-colors duration-200">
@@ -125,11 +132,11 @@ export const Navbar: React.FC = () => {
             Get Started
           </Link>
           <button
-            onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+            onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
             className="p-2 text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-colors duration-200"
             aria-label="Toggle dark mode"
           >
-            {theme === 'dark' ? <FiSun size={20} /> : <FiMoon size={20} />}
+            {mounted && resolvedTheme === 'dark' ? <FiSun size={20} /> : <FiMoon size={20} />}
           </button>
 
           <button
@@ -201,7 +208,7 @@ export const Navbar: React.FC = () => {
             <Link href="/#contactUs" className="py-2 hover:text-gray-900 dark:hover:text-white transition-colors" onClick={() => setIsMenuOpen(false)}>
               Contact
             </Link>
-            <Link href="/#pricing" className="py-2 hover:text-gray-900 dark:hover:text-white transition-colors" onClick={() => setIsMenuOpen(false)}>
+            <Link href="/pricing" className="py-2 hover:text-gray-900 dark:hover:text-white transition-colors" onClick={() => setIsMenuOpen(false)}>
               Pricing
             </Link>
             <Link href="/#full-stack-course" className="py-2 hover:text-gray-900 dark:hover:text-white transition-colors" onClick={() => setIsMenuOpen(false)}>
