@@ -140,16 +140,20 @@ export const Navbar: React.FC = () => {
           </button>
 
           <button
-            className="lg:hidden p-2 text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-colors duration-200"
+            type="button"
+            className="lg:hidden p-2 text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 rounded-md"
             onClick={() => setIsMenuOpen(!isMenuOpen)}
+            aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={isMenuOpen}
+            aria-controls="mobile-navigation"
           >
-            {isMenuOpen ? <FiX size={24} /> : <FiMenu size={24} />}
+            {isMenuOpen ? <FiX size={24} aria-hidden="true" /> : <FiMenu size={24} aria-hidden="true" />}
           </button>
         </div>
       </div>
 
       {isMenuOpen && (
-        <div className="lg:hidden w-full bg-white dark:bg-gray-950/95 backdrop-blur-xl border-t border-gray-200 dark:border-white/[0.08]">
+        <div id="mobile-navigation" className="lg:hidden w-full bg-white dark:bg-gray-950/95 backdrop-blur-xl border-t border-gray-200 dark:border-white/[0.08]">
           <nav className="container mx-auto px-4 py-4 flex flex-col gap-4 text-sm font-medium text-gray-600 dark:text-gray-300">
             <Link href="/#services" className="py-2 hover:text-gray-900 dark:hover:text-white transition-colors" onClick={() => setIsMenuOpen(false)}>
               Services
