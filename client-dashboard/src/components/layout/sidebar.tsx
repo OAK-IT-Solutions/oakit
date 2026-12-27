@@ -16,6 +16,7 @@ export default function Sidebar() {
     { label: 'Tickets', href: '/dashboard/tickets' },
     { label: 'Billing', href: '/dashboard/billing' },
     { label: 'Profile', href: '/dashboard/profile' },
+    { label: 'Security', href: '/dashboard/settings/security' },
   ];
 
   return (

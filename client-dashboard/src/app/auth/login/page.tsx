@@ -16,7 +16,8 @@ export default function LoginPage() {
     setError('');
     setIsLoading(true);
     try {
-      const next = new URLSearchParams(window.location.search).get('next') || '/dashboard';
+      const params = new URLSearchParams(window.location.search);
+      const next = params.get('next') || params.get('redirect') || '/dashboard';
       await login(email, password, next);
     } catch (err: any) {
       setError(err.message);

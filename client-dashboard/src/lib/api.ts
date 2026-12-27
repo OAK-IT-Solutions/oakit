@@ -11,20 +11,60 @@ function getXsrfToken(): string | null {
   return match ? decodeURIComponent(match[1]) : null;
 }
 
-async function extractErrorMessage(res: Response): Promise<string> {
+export class ApiError extends Error {
+  status: number;
+  code?: string;
+
+  constructor(message: string, status: number, code?: string) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+    this.code = code;
+  }
+}
+
+async function extractApiError(res: Response): Promise<{ message: string; code?: string }> {
   const contentType = res.headers.get('content-type') || '';
   if (contentType.includes('application/json')) {
     try {
       const data = await res.json();
-      if (typeof data.error === 'string') return data.error;
-      if (data.error?.message) return data.error.message;
-      if (data.message) return data.message;
+      const code =
+        typeof data?.error?.code === 'string'
+          ? data.error.code
+          : typeof data?.code === 'string'
+            ? data.code
+            : undefined;
+      if (typeof data?.error === 'string' && data.error) return { message: data.error, code };
+      if (typeof data?.error?.message === 'string' && data.error.message) {
+        return { message: data.error.message, code };
+      }
+      if (typeof data?.message === 'string' && data.message) return { message: data.message, code };
+      if (typeof data?.errors === 'object' && data.errors) {
+        const first = Object.values(data.errors).flat().find((item) => typeof item === 'string');
+        if (typeof first === 'string') return { message: first, code };
+      }
+      if (code) return { message: code, code };
     } catch {}
   }
-  if (res.status === 419) return 'Session expired. Please try again.';
-  if (res.status === 401) return 'Unauthorized. Please log in again.';
-  if (res.status === 422) return 'Validation failed. Please check your input.';
-  return `API error: ${res.status}`;
+  if (res.status === 419) return { message: 'Session expired. Please try again.' };
+  if (res.status === 401) return { message: 'Unauthorized. Please log in again.' };
+  if (res.status === 422) return { message: 'Validation failed. Please check your input.' };
+  return { message: `API error: ${res.status}` };
+}
+
+export function getApiErrorInfo(
+  error: unknown,
+  fallbackMessage = 'Something went wrong. Please try again.'
+): { message: string; status?: number; code?: string } {
+  if (error && typeof error === 'object') {
+    const candidate = error as { message?: unknown; status?: unknown; code?: unknown };
+    return {
+      message: typeof candidate.message === 'string' && candidate.message ? candidate.message : fallbackMessage,
+      status: typeof candidate.status === 'number' ? candidate.status : undefined,
+      code: typeof candidate.code === 'string' ? candidate.code : undefined,
+    };
+  }
+  return { message: fallbackMessage };
 }
 
 async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> {
@@ -56,11 +96,15 @@ async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> 
       const reason = res.status === 419 ? 'session_expired' : 'unauthorized';
       window.location.href = `/auth/login?reason=${reason}`;
     }
-    throw new Error(res.status === 419 ? 'Session expired. Please log in again.' : 'Unauthorized. Please log in again.');
+    throw new ApiError(
+      res.status === 419 ? 'Session expired. Please log in again.' : 'Unauthorized. Please log in again.',
+      res.status
+    );
   }
 
   if (!res.ok) {
-    throw new Error(await extractErrorMessage(res));
+    const { message, code } = await extractApiError(res);
+    throw new ApiError(message, res.status, code);
   }
 
   return res.json();
@@ -139,3 +183,64 @@ export const completeOnboarding = (data: { company_name?: string; currency?: str
   apiFetch<any>('/auth/onboarding-complete', { method: 'POST', body: JSON.stringify(data) });
 export const changePassword = (data: { current_password: string; password: string; password_confirmation: string }) =>
   apiFetch<any>('/auth/change-password', { method: 'PUT', body: JSON.stringify(data) });
+
+// Multi-factor authentication (authenticated client management)
+export interface MfaStatus {
+  surface: string;
+  enabled: boolean;
+  confirmed: boolean;
+  pending_setup: boolean;
+  privileged: boolean;
+  mandatory: boolean;
+  recovery_codes_remaining: number;
+}
+
+export interface MfaSetupData {
+  secret: string;
+  otpauth_uri: string;
+  qr_code: string;
+  issuer?: string;
+  account_name?: string;
+  algorithm?: string;
+  digits?: number;
+  period?: number;
+  message?: string;
+}
+
+export interface MfaConfirmData {
+  message?: string;
+  confirmed: boolean;
+  recovery_codes: string[];
+}
+
+export interface MfaRecoveryCodesData {
+  message?: string;
+  recovery_codes: string[];
+}
+
+export interface MfaDisableData {
+  message?: string;
+  enabled: boolean;
+}
+
+export const getMfaStatus = () => apiFetch<MfaStatus>('/auth/mfa/status');
+
+export const setupMfa = () => apiFetch<MfaSetupData>('/auth/mfa/setup', { method: 'POST' });
+
+export const confirmMfa = (code: string) =>
+  apiFetch<MfaConfirmData>('/auth/mfa/confirm', {
+    method: 'POST',
+    body: JSON.stringify({ code }),
+  });
+
+export const regenerateMfaRecoveryCodes = (current_password: string) =>
+  apiFetch<MfaRecoveryCodesData>('/auth/mfa/recovery-codes', {
+    method: 'POST',
+    body: JSON.stringify({ current_password }),
+  });
+
+export const disableMfa = (current_password: string) =>
+  apiFetch<MfaDisableData>('/auth/mfa/disable', {
+    method: 'POST',
+    body: JSON.stringify({ current_password }),
+  });
