@@ -111,8 +111,14 @@ const Footer: React.FC = () => {
       </div>
 
       <div className="border-t border-gray-200 dark:border-white/[0.06] py-4">
-        <div className="container mx-auto px-4 sm:px-6 md:px-6 text-center text-sm text-gray-500 dark:text-gray-500">
-          &copy; {new Date().getFullYear()} OAK IT Solutions and Supplies Ltd. All rights reserved.
+        <div className="container mx-auto px-4 sm:px-6 md:px-6 flex flex-col sm:flex-row items-center justify-center sm:justify-between gap-2 text-sm text-gray-500 dark:text-gray-500">
+          <p>&copy; {new Date().getFullYear()} OAK IT Solutions and Supplies Ltd. All rights reserved.</p>
+          <Link
+            href="/privacy"
+            className="hover:text-gray-900 dark:hover:text-white transition-colors duration-200"
+          >
+            Privacy Policy
+          </Link>
         </div>
       </div>
     </footer>
