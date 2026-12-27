@@ -84,6 +84,17 @@ export default function LoginPage() {
           Don&apos;t have an account?{' '}
           <Link href="/auth/register" className="text-primary hover:underline">Sign up</Link>
         </p>
+
+        <p className="text-center text-xs text-muted-foreground">
+          <a
+            href="https://oakitsolutionsandsupplies.com/privacy"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:underline"
+          >
+            Privacy Policy
+          </a>
+        </p>
       </div>
     </div>
   );

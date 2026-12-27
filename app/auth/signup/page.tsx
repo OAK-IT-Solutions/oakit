@@ -315,6 +315,14 @@ function SignupForm() {
         {errors.password_confirmation && <p className="text-xs text-red-400">{errors.password_confirmation}</p>}
       </div>
 
+      <p className="text-center text-xs text-gray-400">
+        By creating an account, you agree to our{' '}
+        <Link href="/privacy" className="text-blue-400 hover:underline">
+          Privacy Policy
+        </Link>
+        .
+      </p>
+
       <button type="submit" disabled={isLoading}
         className="flex h-10 w-full items-center justify-center rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50">
         {isLoading ? 'Creating account...' : 'Create Account'}
