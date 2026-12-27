@@ -288,6 +288,19 @@ function RegisterContent() {
             </div>
           </div>
 
+          <p className="text-center text-xs text-gray-500">
+            By creating an account, you agree to our{' '}
+            <a
+              href="https://oakitsolutionsandsupplies.com/privacy"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-blue-400 hover:underline"
+            >
+              Privacy Policy
+            </a>
+            .
+          </p>
+
           <button type="submit" disabled={isLoading || !form.plan}
             className="w-full rounded-lg bg-blue-600 py-2.5 text-sm font-medium text-white hover:bg-blue-500 disabled:opacity-50 mt-4">
             {isLoading ? 'Creating Account...' : 'Create Account'}

@@ -75,6 +75,17 @@ function VerifyContent() {
             </Link>
           </div>
         )}
+
+        <p className="text-xs text-muted-foreground">
+          <a
+            href="https://oakitsolutionsandsupplies.com/privacy"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:underline"
+          >
+            Privacy Policy
+          </a>
+        </p>
       </div>
     </div>
   );

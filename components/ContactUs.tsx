@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, ChangeEvent, FormEvent } from 'react';
+import Link from 'next/link';
 import { toast } from 'sonner';
 import Reveal from '@/components/Reveal';
 
@@ -271,6 +272,14 @@ const ContactUs = () => {
                 />
                 {errors.message && <p className="text-red-500 dark:text-red-400 text-sm">{errors.message}</p>}
               </div>
+
+              <p className="text-center text-xs text-gray-500 dark:text-gray-400">
+                By submitting this form, you agree that OAK IT Solutions and Supplies Ltd may use your details to respond to your enquiry as described in our{' '}
+                <Link href="/privacy" className="text-purple-600 dark:text-purple-400 hover:underline">
+                  Privacy Policy
+                </Link>
+                .
+              </p>
 
               <div className="flex justify-center pt-2">
                 <button
