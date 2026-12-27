@@ -2,8 +2,16 @@
 
 import React, { createContext, useContext, useEffect, useState, useCallback, useRef } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
+import type { MfaLoginPayload } from './mfa-api';
+import {
+  clearPendingMfaChallenge,
+  getPendingMfaChallenge,
+  sanitizeInternalRedirect,
+  sanitizeLoginRedirect,
+  savePendingMfaChallenge,
+} from './mfa-challenge';
 
-interface User {
+export interface User {
   id: string;
   name: string;
   email: string;
@@ -14,11 +22,16 @@ interface User {
   created_at?: string;
 }
 
+interface CompleteMfaLoginOptions {
+  navigate?: boolean;
+}
+
 interface AuthContextType {
   user: User | null;
   token: string | null;
   isLoading: boolean;
   login: (email: string, password: string, redirectTo?: string) => Promise<void>;
+  completeMfaLogin: (payload: MfaLoginPayload, options?: CompleteMfaLoginOptions) => string;
   register: (data: RegisterData) => Promise<void>;
   logout: () => void;
   isAuthenticated: boolean;
@@ -123,7 +136,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     // F-1: Token handoff from URL (email verification, post-registration)
     const urlParams = new URLSearchParams(window.location.search);
     const urlToken = urlParams.get('token');
-    const redirectPath = urlParams.get('redirect') || '/dashboard';
+    const redirectPath = sanitizeInternalRedirect(urlParams.get('redirect'), '/dashboard');
 
     if (urlToken) {
       localStorage.setItem('auth_token', urlToken);
@@ -132,7 +145,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       window.history.replaceState({}, '', window.location.pathname);
       fetchUser(urlToken)
         .then((ok) => {
-          if (ok) router.push(redirectPath);
+          if (ok) {
+            clearPendingMfaChallenge();
+            router.push(redirectPath);
+          }
           setIsLoading(false);
         })
         .catch(() => {
@@ -160,6 +176,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, [isLoading, user, token, pathname, router]);
 
+  const completeMfaLogin = (payload: MfaLoginPayload, options: CompleteMfaLoginOptions = {}): string => {
+    if (!payload || typeof payload.token !== 'string' || payload.token === '') {
+      throw new Error('Sign-in could not be completed. Please try again.');
+    }
+
+    const pending = getPendingMfaChallenge();
+    const redirectTo = sanitizeLoginRedirect(pending?.redirectTo);
+    clearPendingMfaChallenge();
+    localStorage.setItem('auth_token', payload.token);
+    setToken(payload.token);
+    setUser((payload.user as User | undefined) ?? null);
+
+    if (options.navigate !== false) {
+      router.replace(redirectTo);
+    }
+    return redirectTo;
+  };
+
   const login = async (email: string, password: string, redirectTo = '/dashboard') => {
     const res = await fetch(`${API_URL}/auth/login`, {
       method: 'POST',
@@ -172,11 +206,38 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
 
     const data = await res.json();
+
+    if (data?.mfa_required || data?.mfa_enrollment_required) {
+      if (typeof data.mfa_token !== 'string' || data.mfa_token === '') {
+        throw new Error('MFA challenge could not be started. Please try again.');
+      }
+      const expiresInSeconds = Number(data.expires_in);
+      const ttl = Number.isFinite(expiresInSeconds) && expiresInSeconds > 0 ? expiresInSeconds : 300;
+      // Do not keep any previous session or write an undefined token while the
+      // challenge is pending.
+      localStorage.removeItem('auth_token');
+      setToken(null);
+      setUser(null);
+      savePendingMfaChallenge({
+        mfaToken: data.mfa_token,
+        expiresAt: Date.now() + ttl * 1000,
+        enrollmentRequired: Boolean(data.mfa_enrollment_required),
+        redirectTo: sanitizeLoginRedirect(redirectTo),
+      });
+      router.push('/auth/mfa');
+      return;
+    }
+
+    if (typeof data?.token !== 'string' || data.token === '') {
+      throw new Error('Login response did not include an access token.');
+    }
+
     localStorage.setItem('auth_token', data.token);
     setToken(data.token);
     setUser(data.user);
+    clearPendingMfaChallenge();
     // Only internal dashboard paths — never an absolute URL from the query.
-    router.push(redirectTo.startsWith('/dashboard') ? redirectTo : '/dashboard');
+    router.push(sanitizeLoginRedirect(redirectTo));
   };
 
   const register = async (data: RegisterData) => {
@@ -207,13 +268,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }).catch(() => {});
     }
     localStorage.removeItem('auth_token');
+    clearPendingMfaChallenge();
     setToken(null);
     setUser(null);
     router.push('/auth/login');
   };
 
   return (
-    <AuthContext.Provider value={{ user, token, isLoading, login, register, logout, isAuthenticated: !!user, fetchUser }}>
+    <AuthContext.Provider value={{ user, token, isLoading, login, completeMfaLogin, register, logout, isAuthenticated: !!user, fetchUser }}>
       {children}
     </AuthContext.Provider>
   );
