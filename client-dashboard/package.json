@@ -41,7 +41,7 @@
     "postcss": "8.5.35",
     "qrcode-generator": "^2.0.4",
     "react": "19.3.1",
-    "react-day-picker": "^9.14.0",
+    "react-day-picker": "^10.0.3",
     "react-dom": "19.3.1",
     "react-dropzone": "^14.4.1",
     "react-resizable-panels": "^2.1.9",
