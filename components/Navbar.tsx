@@ -66,8 +66,10 @@ export const Navbar: React.FC = () => {
 
           <div className="relative" ref={dropdownRef}>
             <button
+              type="button"
               onClick={() => setIsDropdownOpen(!isDropdownOpen)}
               className="hover:text-gray-900 dark:hover:text-white transition-colors duration-200 flex items-center gap-1"
+              aria-expanded={isDropdownOpen}
             >
               About
               <svg
@@ -75,6 +77,8 @@ export const Navbar: React.FC = () => {
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
+                aria-hidden="true"
+                focusable="false"
               >
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
               </svg>
@@ -132,11 +136,12 @@ export const Navbar: React.FC = () => {
             Get Started
           </Link>
           <button
+            type="button"
             onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
             className="p-2 text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-colors duration-200"
-            aria-label="Toggle dark mode"
+            aria-label={mounted && resolvedTheme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
           >
-            {mounted && resolvedTheme === 'dark' ? <FiSun size={20} /> : <FiMoon size={20} />}
+            {mounted && resolvedTheme === 'dark' ? <FiSun size={20} aria-hidden="true" /> : <FiMoon size={20} aria-hidden="true" />}
           </button>
 
           <button
@@ -163,8 +168,10 @@ export const Navbar: React.FC = () => {
             </Link>
 
             <button
+              type="button"
               onClick={() => setIsDropdownOpen(!isDropdownOpen)}
               className="py-2 text-left hover:text-gray-900 dark:hover:text-white transition-colors flex items-center gap-1"
+              aria-expanded={isDropdownOpen}
             >
               About
               <svg
@@ -172,6 +179,8 @@ export const Navbar: React.FC = () => {
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
+                aria-hidden="true"
+                focusable="false"
               >
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
               </svg>
