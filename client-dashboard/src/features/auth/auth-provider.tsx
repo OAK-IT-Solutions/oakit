@@ -104,8 +104,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const fetchUser = useCallback(async (authToken?: string): Promise<boolean> => {
     try {
       const headers: Record<string, string> = { 'Accept': 'application/json' };
-      if (authToken) {
-        headers['Authorization'] = `Bearer ${authToken}`;
+      // Callers such as the onboarding wizard refresh the session without
+      // passing a token; fall back to the stored Bearer token so /auth/me does
+      // not 401 and clear the session.
+      const resolvedToken =
+        authToken || (typeof window !== 'undefined' ? localStorage.getItem('auth_token') : null);
+      if (resolvedToken) {
+        headers['Authorization'] = `Bearer ${resolvedToken}`;
       }
       const res = await fetch(`${API_URL}/auth/me`, {
         headers,
