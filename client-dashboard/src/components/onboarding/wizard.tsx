@@ -3,7 +3,13 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/features/auth/auth-provider';
-import { updateProfile, completeOnboarding, getSupportedCurrencies, getSubscriptions } from '@/lib/api';
+import {
+  updateProfile,
+  completeOnboarding,
+  detectCurrency,
+  getSupportedCurrencies,
+  getSubscriptions,
+} from '@/lib/api';
 import { setPersistedCurrency } from '@/lib/format';
 
 const STEPS = ['company', 'currency', 'plan', 'ticket'] as const;
@@ -24,7 +30,7 @@ export default function OnboardingWizard({ onComplete }: Props) {
   const { user, fetchUser } = useAuth();
   const [step, setStep] = useState(0);
   const [data, setData] = useState<WizardData>({
-    company_name: user?.company_name || '',
+    company_name: user?.company_name || user?.name || '',
     currency: 'USD',
     country: '',
     plan_id: '',
@@ -34,20 +40,53 @@ export default function OnboardingWizard({ onComplete }: Props) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  // Load currency options + the user's active subscription
+  // Load currency options, the user's active subscription and detected defaults
   useEffect(() => {
-    Promise.all([getSupportedCurrencies(), getSubscriptions()])
-      .then(([curData, subsData]) => {
-        if (curData?.currencies) setCurrencyOptions(curData.currencies);
+    let cancelled = false;
+
+    getSupportedCurrencies()
+      .then((curData) => {
+        if (!cancelled && curData?.currencies) setCurrencyOptions(curData.currencies);
+      })
+      .catch(() => {});
+
+    getSubscriptions()
+      .then((subsData) => {
+        if (cancelled) return;
         // Pre-select plan from active subscription
         const subs = Array.isArray(subsData) ? subsData : (subsData?.data || []);
         const active = subs.find((s: any) => s.status === 'active' || s.status === 'trialing');
         if (active?.plan?.id) {
           setCurrentPlan(active.plan);
-          setData((prev: any) => ({ ...prev, plan_id: active.plan.id }));
+          setData((prev) => ({ ...prev, plan_id: active.plan.id }));
         }
       })
       .catch(() => {});
+
+    detectCurrency()
+      .then((detected) => {
+        if (cancelled) return;
+        const currency =
+          typeof detected?.currency === 'string' ? detected.currency.toUpperCase() : '';
+        const countrySource = detected?.detected_country || detected?.currency_info?.country || '';
+        const country =
+          typeof countrySource === 'string' && countrySource.trim()
+            ? countrySource.trim().toUpperCase().slice(0, 2)
+            : '';
+        setData((prev) => ({
+          ...prev,
+          currency: currency || prev.currency,
+          country: prev.country || country,
+          company_name: prev.company_name || user?.company_name || user?.name || '',
+        }));
+      })
+      .catch(() => {});
+
+    return () => {
+      cancelled = true;
+    };
+    // Only initialise defaults once per mounted wizard.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const update = (patch: Partial<WizardData>) => {
@@ -126,8 +165,9 @@ export default function OnboardingWizard({ onComplete }: Props) {
         {/* Step: Company */}
         {step === 0 && (
           <div className="space-y-4">
-            <label className="block text-sm font-medium text-gray-300">Company Name</label>
+            <label htmlFor="onboarding-company-name" className="block text-sm font-medium text-gray-300">Company Name</label>
             <input
+              id="onboarding-company-name"
               value={data.company_name}
               onChange={(e) => update({ company_name: e.target.value })}
               className="flex h-10 w-full rounded-md border border-gray-700 bg-gray-800 px-3 py-2 text-sm text-white placeholder-gray-500"
@@ -142,8 +182,9 @@ export default function OnboardingWizard({ onComplete }: Props) {
         {/* Step: Currency */}
         {step === 1 && (
           <div className="space-y-4">
-            <label className="block text-sm font-medium text-gray-300">Currency</label>
+            <label htmlFor="onboarding-currency" className="block text-sm font-medium text-gray-300">Currency</label>
             <select
+              id="onboarding-currency"
               value={data.currency}
               onChange={(e) => {
                 const code = e.target.value;
@@ -162,6 +203,20 @@ export default function OnboardingWizard({ onComplete }: Props) {
             </select>
             <p className="text-xs text-gray-500">
               Prices will be shown in your preferred currency. You can change this later.
+            </p>
+            <label htmlFor="onboarding-country" className="block text-sm font-medium text-gray-300">Country</label>
+            <input
+              id="onboarding-country"
+              value={data.country}
+              onChange={(e) =>
+                update({ country: e.target.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 2) })
+              }
+              maxLength={2}
+              className="flex h-10 w-full rounded-md border border-gray-700 bg-gray-800 px-3 py-2 text-sm text-white placeholder-gray-500"
+              placeholder="e.g. UG"
+            />
+            <p className="text-xs text-gray-500">
+              Two-letter country code, detected from your connection when available.
             </p>
           </div>
         )}
