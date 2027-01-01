@@ -1,9 +1,23 @@
 'use client';
 
 import { useEffect, useState, useCallback, Suspense } from 'react';
+import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useAuth } from '@/features/auth/auth-provider';
-import { getPlans, getSubscriptions, getSupportedCurrencies, detectCurrency, checkout, changePlan } from '@/lib/api';
+import {
+  getPlans,
+  getSubscriptions,
+  getSupportedCurrencies,
+  detectCurrency,
+  checkout,
+  changePlan,
+  getGatewayAvailability,
+} from '@/lib/api';
+import {
+  DEFAULT_GATEWAY_AVAILABILITY,
+  parseGatewayAvailability,
+  type GatewayAvailability,
+} from '@/lib/gateways';
 import { formatMoney, getPersistedCurrency, setPersistedCurrency } from '@/lib/format';
 import PageContainer from '@/components/layout/page-container';
 
@@ -39,6 +53,17 @@ function CheckoutContent() {
   const [loading, setLoading] = useState(true);
   const [processing, setProcessing] = useState(false);
   const [error, setError] = useState('');
+  const [gateways, setGateways] = useState<GatewayAvailability>(DEFAULT_GATEWAY_AVAILABILITY);
+
+  // Gateway availability (OAK-OPS-128). Defensive: if the endpoint is not live
+  // yet or fails, keep the default (PayPal shown) so checkout does not break.
+  useEffect(() => {
+    getGatewayAvailability()
+      .then((payload) => setGateways(parseGatewayAvailability(payload)))
+      .catch(() => {
+        /* keep default availability */
+      });
+  }, []);
 
   // Load subscriptions, plans, supported currencies
   useEffect(() => {
@@ -93,8 +118,19 @@ function CheckoutContent() {
     : 0;
   const currencyInfo = currencies[currency];
 
-  const handleCheckout = async () => {
+  const paypalAvailable = gateways.paypal;
+  const pesapalAvailable = gateways.pesapal;
+
+  const handleCheckout = async (gateway: 'paypal' | 'pesapal' = 'paypal') => {
     if (!selectedPlan || !price) return;
+    if (gateway === 'paypal' && !paypalAvailable) {
+      setError('PayPal is currently unavailable. Please contact support to pay by invoice.');
+      return;
+    }
+    if (gateway === 'pesapal' && !pesapalAvailable) {
+      setError('Pesapal is currently unavailable. Please contact support to pay by invoice.');
+      return;
+    }
     setProcessing(true);
     setError('');
 
@@ -129,6 +165,7 @@ function CheckoutContent() {
         subscription_id: subscription.id,
         billing_cycle: billingCycle,
         currency,
+        ...(gateway === 'pesapal' ? { gateway } : {}),
       });
 
       if (result?.checkout_url) {
@@ -282,16 +319,46 @@ function CheckoutContent() {
                 <span>Converted at payment</span>
               </div>
             )}
-            <button
-              onClick={handleCheckout}
-              disabled={processing}
-              className="w-full rounded-lg bg-blue-600 py-3 font-medium text-white hover:bg-blue-500 disabled:opacity-50"
-            >
-              {processing ? 'Processing...' : 'Subscribe Now'}
-            </button>
-            <p className="text-center text-xs text-muted-foreground">
-              Secure checkout via PayPal. You can change or cancel your plan anytime.
-            </p>
+            {paypalAvailable ? (
+              <>
+                <button
+                  onClick={() => handleCheckout('paypal')}
+                  disabled={processing}
+                  className="w-full rounded-lg bg-blue-600 py-3 font-medium text-white hover:bg-blue-500 disabled:opacity-50"
+                >
+                  {processing ? 'Processing...' : 'Subscribe Now'}
+                </button>
+                <p className="text-center text-xs text-muted-foreground">
+                  Secure checkout via PayPal. You can change or cancel your plan anytime.
+                </p>
+              </>
+            ) : pesapalAvailable ? (
+              <>
+                <button
+                  onClick={() => handleCheckout('pesapal')}
+                  disabled={processing}
+                  className="w-full rounded-lg bg-blue-600 py-3 font-medium text-white hover:bg-blue-500 disabled:opacity-50"
+                >
+                  {processing ? 'Processing...' : 'Subscribe Now'}
+                </button>
+                <p className="text-center text-xs text-muted-foreground">
+                  Secure checkout via Pesapal. You can change or cancel your plan anytime.
+                </p>
+              </>
+            ) : (
+              <div className="space-y-2 rounded-md border border-dashed p-4 text-center">
+                <p className="text-sm text-muted-foreground">
+                  Card &amp; mobile money payments are being enabled — pay by invoice in the
+                  meantime, we will activate your workspace on receipt.
+                </p>
+                <Link
+                  href="/dashboard/tickets"
+                  className="text-sm font-medium text-blue-400 hover:underline"
+                >
+                  Contact support to pay by invoice
+                </Link>
+              </div>
+            )}
           </div>
         )}
 
