@@ -13,12 +13,12 @@ export interface BankTransferConfig {
  * instead of exposing an incomplete account number.
  */
 export const BANK_TRANSFER_CONFIG: BankTransferConfig = {
-  bankName: 'Equity Bank',
-  beneficiary: 'OAK IT SOLUTIONS AND SUPPLIES LTD',
+  bankName: (process.env.NEXT_PUBLIC_BANK_NAME || 'Bank of Africa – Uganda Ltd').trim(),
+  beneficiary: (process.env.NEXT_PUBLIC_BANK_BENEFICIARY || 'OAK IT SOLUTIONS AND SUPPLI').trim(),
   supportEmail: 'accounts@oakitsolutionsandsupplies.com',
-  accountNumber: (process.env.NEXT_PUBLIC_BANK_ACCOUNT || '').trim(),
-  swift: (process.env.NEXT_PUBLIC_BANK_SWIFT || '').trim(),
-  branch: (process.env.NEXT_PUBLIC_BANK_BRANCH || '').trim(),
+  accountNumber: (process.env.NEXT_PUBLIC_BANK_ACCOUNT || '03641090008').trim(),
+  swift: (process.env.NEXT_PUBLIC_BANK_SWIFT || 'AFRIUGKAXXX').trim(),
+  branch: (process.env.NEXT_PUBLIC_BANK_BRANCH || 'Kampala, Uganda').trim(),
 };
 
 export interface QuoteReferenceSource {
