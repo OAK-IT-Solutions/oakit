@@ -141,8 +141,13 @@ export const getBilling = (params?: Record<string, string>) => {
   const query = params ? '?' + new URLSearchParams(params).toString() : '';
   return apiFetch<any>(`/billing${query}`);
 };
-export const checkout = (data: { subscription_id: string; billing_cycle: string; currency?: string }) =>
-  apiFetch<any>('/billing/checkout', { method: 'POST', body: JSON.stringify(data) });
+export const getGatewayAvailability = () => apiFetch<any>('/billing/gateways');
+export const checkout = (data: {
+  subscription_id: string;
+  billing_cycle: string;
+  currency?: string;
+  gateway?: 'paypal' | 'pesapal';
+}) => apiFetch<any>('/billing/checkout', { method: 'POST', body: JSON.stringify(data) });
 export const getInvoice = (transactionId: string) =>
   apiFetch<any>(`/billing/invoice/${transactionId}`);
 
